@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monotributo fácil</title>
+<meta name="description" content="Controlá tu facturación de monotributo: cuánto llevás en 12 meses, cuánto te falta para pasarte de categoría, cuándo te recategorizás y cuánto pagás de cuota. Gratis, sin registrarte.">
+<meta name="theme-color" content="#0f4a33">
+<meta name="apple-mobile-web-app-title" content="Monotributo">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="Monotributo fácil">
+<meta property="og:description" content="Controlá tu facturación y tu categoría de monotributo. Gratis, sin registrarte.">
+<meta property="og:image" content="/icon-512.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<script src="/valores.js"></script>
+<script src="/contacto.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: contadora de confianza: clara, precisa, sin vueltas
+   IDEA: la libreta del monotributista: una regla graduada de la A a la K con tu facturación marcada
+   PICTURE: la barra de categorías con tu acumulado y tu tope, grande, arriba
+   COLOUR and TYPE: piedra, negro, ladrillo, paneles blancos; Schibsted Grotesk
+   LAYOUT: una columna de celular; resumen arriba, carga rápida, facturas, tabla */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#211e1b);--pan2:light-dark(#f1efea,#2a2623);--ink:light-dark(#141210,#f0ece6);--mut:light-dark(#625d57,#a8a097);--line:light-dark(#d8d3cb,#3a3530);--brick:#1f8a52;--ok:#24804b;--amb:#c98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:680px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 60px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:46px;border-radius:12px;border:0;background:var(--pan2);padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true">
+  <div class="lg"><svg width="60" height="60" viewBox="0 0 40 40"><path d="M10 28V12l10 9 10-9v16"/></svg></div>
+  <div class="rl"><i style="height:12px;animation-delay:0.70s"></i><i style="height:15px;animation-delay:0.77s"></i><i style="height:18px;animation-delay:0.84s"></i><i style="height:21px;animation-delay:0.91s"></i><i style="height:24px;animation-delay:0.98s"></i><i style="height:27px;animation-delay:1.05s"></i><i style="height:30px;animation-delay:1.12s"></i><i style="height:33px;animation-delay:1.19s"></i><i style="height:36px;animation-delay:1.26s"></i><i style="height:39px;animation-delay:1.33s"></i><i style="height:42px;animation-delay:1.40s"></i></div>
+  <h2>Monotributo fácil</h2><p>by Meliciancio</p>
+</div>
+<script>{const i=document.getElementById('intro'),end=()=>{if(!i.isConnected)return;i.classList.add('out');setTimeout(()=>i.remove(),500)};setTimeout(end,2500);i.addEventListener('click',end)}</script>
+<main>
+<style>
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hd h1{font-size:22px;margin:0;flex:1;font-weight:800;line-height:1.1}.hd small{display:block;font-size:12px;font-weight:500;color:var(--mut);letter-spacing:.04em}
+.cfg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.cfg label{display:flex;align-items:center;gap:6px;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;color:var(--mut)}
+.cfg select{border:0;background:var(--pan2);border-radius:999px;min-height:36px;padding:0 10px;font-weight:700;color:var(--ink)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(130% 110% at 100% 0%,#0f4a33 0%,#231c18 55%,#1a1613 100%);color:#f6f1ea;border-radius:26px;padding:20px 18px 18px;box-shadow:0 18px 40px rgba(30,20,15,.28)}
+.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(60,200,120,.30),transparent 70%);animation:glow 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes glow{to{transform:translate(-30px,20px) scale(1.15)}}
+.hero .k{font-size:13px;color:#bfd4c7;margin:0;letter-spacing:.02em}
+.hero .big{font-size:clamp(36px,10vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:2px 0 4px}
+.verdict{font-size:17px;font-weight:700;margin:6px 0 14px;text-wrap:balance}
+.verdict{display:flex;gap:10px;align-items:flex-start;transition:color .4s}.verdict::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px;background:#8a8079}
+.verdict.ok{color:#7fdca4}.verdict.ok::before{background:#3ec97a}
+.verdict.amb{color:#ffd166}.verdict.amb::before{background:#ffc233;animation:pulse 1.4s ease-out infinite}
+.verdict.bad{color:#ff9a85}.verdict.bad::before{background:#ff5a3c;animation:pulse 1s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 10px transparent}}
+.ruler{position:relative;height:64px;margin:8px 0 2px}
+.ruler .trk{position:absolute;left:0;right:0;top:22px;height:16px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}
+.ruler .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3ec97a,#ffc233 70%,#ff5a3c);background-size:var(--bs,100%) 100%;border-radius:8px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.ruler .fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:shine 2.6s ease-in-out 1.2s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.ruler .tick{position:absolute;top:16px;width:1.5px;height:28px;background:rgba(255,255,255,.28);animation:tickIn .4s ease both;animation-delay:calc(var(--n)*60ms + .2s)}
+@keyframes tickIn{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+.ruler .tl{position:absolute;top:46px;font-size:12px;font-weight:700;color:#93ab9d;transform:translateX(-50%);animation:fadeUp .4s ease both;animation-delay:calc(var(--n)*60ms + .3s)}
+.ruler .tick.mine{background:#b8f06a;width:3px;top:10px;height:40px;box-shadow:0 0 12px #b8f06a}
+.ruler .tl.mine{color:#b8f06a}
+.ruler .me{position:absolute;top:0;transform:translateX(-50%);font-size:11px;font-weight:800;background:#f6f1ea;color:#1a1613;border-radius:6px;padding:1px 7px;white-space:nowrap;transition:left 1.1s cubic-bezier(.2,.8,.2,1);animation:fadeUp .5s ease 1s both}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;animation:fadeUp .5s ease both}
+.stats div:nth-child(2){animation-delay:.08s}.stats div:nth-child(3){animation-delay:.16s}.stats div:nth-child(4){animation-delay:.24s}
+.stats span{display:block;font-size:12px;color:#b3c9bc}.stats b{display:block;overflow:hidden;text-overflow:ellipsis}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bump{animation:bump .5s ease}@keyframes bump{40%{transform:scale(1.04)}}.stats b{font-size:clamp(16px,4.6vw,20px)}
+</style>
+<header class="hd">
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a52"/><path d="M10 28V12l10 9 10-9v16" stroke="#fff" stroke-width="3.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  <h1>Monotributo fácil<small>by Meliciancio</small></h1>
+</header>
+<div class="cfg">
+  <label>Mi categoría <select id="myCat" aria-label="Mi categoría actual"></select></label>
+  <label>Actividad <select id="myAct" aria-label="Tipo de actividad"><option value="s">Servicios</option><option value="b">Venta de bienes</option></select></label>
+</div>
+
+<section class="hero" aria-live="polite">
+  <p class="k">Facturado en los últimos 12 meses</p>
+  <div class="big num" id="tot12">$ 0</div>
+  <p class="verdict" id="verdict">Cargá lo que facturaste para empezar.</p>
+  <div class="ruler" id="ruler" aria-hidden="true"></div>
+  <div class="stats">
+    <div><span>Tope de tu categoría</span><b class="num" id="sTope">—</b></div>
+    <div><span id="sLeftL">Te queda para facturar</span><b class="num" id="sLeft">—</b></div>
+    <div><span>Promedio mensual (3 meses)</span><b class="num" id="sAvg">—</b></div>
+    <div><span>Podés facturar por mes</span><b class="num" id="sMon">—</b></div>
+  </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.cd{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:16px;animation:fadeUp .55s ease both;animation-delay:.35s;position:relative;overflow:hidden}
+.cd+.cd{animation-delay:.45s}
+.cd::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brick)}
+.cd h3{margin:0;font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.cd .d{font-size:22px;font-weight:800;margin:4px 0 2px;line-height:1.15}
+.cd p{margin:0;font-size:14px;color:var(--mut)}
+.cd .cat{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:800;margin-right:6px;vertical-align:-6px}
+.cd .cat.up{background:var(--brick);color:#fff;animation:popc .6s cubic-bezier(.3,1.6,.5,1) 1s both}
+@keyframes popc{from{transform:scale(0)}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}}
+</style>
+<div class="cards">
+  <div class="cd"><h3>Próxima recategorización</h3><div class="d" id="rDate">—</div><p id="rInfo"></p></div>
+  <div class="cd"><h3>Próxima cuota</h3><div class="d num" id="qAmt">—</div><p id="qInfo"></p></div>
+</div>
+
+<style>
+.box{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;animation:fadeUp .55s ease both;animation-delay:.55s}
+.box h2{font-size:18px;margin:0 0 2px;font-weight:800}
+.box .sub{font-size:14px;color:var(--mut);margin:0 0 10px}
+.add{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+.add .w{grid-column:1/-1}
+.add input{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--pan2);padding:0 12px;width:100%}
+.pri{background:linear-gradient(135deg,#27a564,#17734a);color:#fff;box-shadow:0 6px 16px rgba(31,138,82,.3);transition:transform .15s}.pri:active{transform:scale(.97)}
+.mode{display:flex;gap:6px;margin-bottom:10px}
+.mode button{min-height:38px;border-radius:999px;font-size:14px;padding:0 14px;background:var(--pan2)}
+.mode button.on{background:var(--ink);color:var(--bg)}
+.mon{border-top:1px solid var(--line);padding:10px 0}
+.mon:first-child{border-top:0}
+.mon summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:40px}
+.mon summary::-webkit-details-marker{display:none}
+.mon summary b{font-size:16px}.mon summary b::first-letter{text-transform:uppercase}
+.mon summary .bar{flex:1;height:8px;border-radius:4px;background:var(--pan2);overflow:hidden;max-width:140px}
+.mon summary .bar i{display:block;height:100%;background:linear-gradient(90deg,#17734a,#3ec97a);border-radius:4px;transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*50ms + .6s)}
+@keyframes grow{from{transform:scaleX(0)}}
+.inv{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0 6px 8px;font-size:15px}
+.inv small{color:var(--mut)}
+.inv button{min-height:34px;padding:0 10px;font-size:13px;font-weight:500}
+.empty{color:var(--mut);font-size:14px;padding:6px 0}
+</style>
+<section class="box">
+  <h2>Anotá lo que facturás</h2>
+  <p class="sub">Cada factura que hacés, o el total de cada mes si te resulta más fácil.</p>
+  <div class="mode" id="mode"><button type="button" data-m="f" class="on">Una factura</button><button type="button" data-m="m">Total del mes</button></div>
+  <form class="add" id="addF">
+    <input id="aM" inputmode="decimal" placeholder="Monto ($)" aria-label="Monto" required>
+    <input id="aF" type="date" aria-label="Fecha" required>
+    <input id="aD" class="w" placeholder="Cliente o detalle (opcional)" aria-label="Detalle">
+    <button class="pri w" type="submit" id="aGo">Agregar factura</button>
+  </form>
+</section>
+
+<section class="box">
+  <h2>Tus últimos 12 meses</h2>
+  <p class="sub">Tocá un mes para ver sus facturas.</p>
+  <div id="months"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="older">Ver meses anteriores</button><button type="button" id="csv">Copiar para Excel</button></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mut);font-weight:700}
+tr.mine td{background:color-mix(in srgb,var(--brick) 14%,transparent);font-weight:700}
+details.tab[open] tr{animation:fadeUp .35s ease both}details.tab[open] tr:nth-child(2){animation-delay:70ms}details.tab[open] tr:nth-child(3){animation-delay:105ms}details.tab[open] tr:nth-child(4){animation-delay:140ms}details.tab[open] tr:nth-child(5){animation-delay:175ms}details.tab[open] tr:nth-child(6){animation-delay:210ms}details.tab[open] tr:nth-child(7){animation-delay:245ms}details.tab[open] tr:nth-child(8){animation-delay:280ms}details.tab[open] tr:nth-child(9){animation-delay:315ms}details.tab[open] tr:nth-child(10){animation-delay:350ms}details.tab[open] tr:nth-child(11){animation-delay:385ms}details.tab[open] tr:nth-child(12){animation-delay:420ms}
+tr.proj td:first-child::after{content:" ← te correspondería";color:var(--brick);font-size:11px;font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.src{font-size:12px;color:var(--mut);margin:8px 0 0}
+details.tab summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:40px}
+details.tab summary::-webkit-details-marker{display:none}
+details.tab summary::after{content:"Ver";font-size:13px;font-weight:700;color:var(--brick)}
+details.tab[open] summary::after{content:"Ocultar"}
+.ed input{width:100%;min-width:90px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--pan2);padding:0 6px;text-align:right;font-size:14px}
+.ok{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none}
+.ok div{width:110px;height:110px;border-radius:30px;background:#1a1613;display:grid;place-items:center;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:popc .4s cubic-bezier(.3,1.5,.5,1) both}
+.ok svg{width:56px;height:56px}.ok path{fill:none;stroke:#7fe0a8;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .35s ease .2s forwards}
+.ok.out{transition:opacity .25s;opacity:0}
+@keyframes draw{to{stroke-dashoffset:0}}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 70% 10%,#0f4a33,#1a1613 70%);color:#f6f1ea;display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .45s,transform .45s}
+#intro.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#intro .lg{width:96px;height:96px;border-radius:28px;background:#1f8a52;display:grid;place-items:center;animation:popc .6s cubic-bezier(.3,1.5,.5,1) both;box-shadow:0 16px 40px rgba(31,138,82,.45)}
+#intro .lg path{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:80;stroke-dashoffset:80;animation:draw .7s ease .45s forwards}
+#intro .rl{display:flex;gap:6px;align-items:flex-end;height:42px}
+#intro .rl i{width:12px;border-radius:4px;background:linear-gradient(#ffc233,#ff5a3c);transform-origin:bottom;animation:barIn .4s cubic-bezier(.3,1.4,.5,1) both}
+#intro .rl i:nth-child(-n+4){background:linear-gradient(#7fe0a8,#3ec97a)}
+@keyframes barIn{from{transform:scaleY(0);opacity:0}}
+#intro h2{margin:0;font-size:28px;font-weight:800;opacity:0;animation:fadeUp .6s ease 1.5s forwards;letter-spacing:-.01em}
+#intro p{margin:-8px 0 0;font-size:13px;letter-spacing:.14em;color:#bfd4c7;opacity:0;animation:fadeUp .6s ease 1.75s forwards}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;display:none;gap:10px;align-items:center;z-index:9;width:max-content;max-width:92vw}
+.toast button{background:none;color:inherit;border:1px solid currentColor;min-height:32px;font-size:13px;padding:0 10px}
+</style>
+<section class="box">
+  <details class="tab" id="tabBox"><summary>Tabla de categorías</summary>
+    <div class="scroll"><table id="tab"></table></div>
+    <p class="src" id="srcNote"></p><p class="src" id="newVals" hidden style="color:var(--brick);font-weight:700">Hay valores oficiales nuevos: tocá «Usar los oficiales» para actualizar.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="edit">Actualizar valores</button><button type="button" id="reset" hidden>Usar los oficiales</button></div>
+  </details>
+</section>
+<style>
+.help{background:linear-gradient(135deg,#0f4a33,#1f8a52);color:#f3fbf6;border-radius:22px;padding:18px;margin:12px 0;animation:fadeUp .55s ease both;animation-delay:.6s}
+.help h2{margin:0 0 4px;font-size:19px;font-weight:800}.help p{margin:0 0 12px;color:#cfe8da;font-size:15px}
+.help .row{display:flex;gap:8px;flex-wrap:wrap}
+.help a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;background:#fff;color:#0f4a33;font-weight:800;text-decoration:none}
+.help a.wa{background:#b8f06a}
+.data .row{display:flex;gap:8px;flex-wrap:wrap}
+.data label.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:12px;background:var(--pan2);font-weight:700;cursor:pointer}
+.data label.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.data label.btn:focus-within{outline:3px solid var(--brick);outline-offset:2px}
+</style>
+<section class="help" id="help" hidden>
+  <h2>¿Necesitás ayuda con tu monotributo?</h2>
+  <p>Inscripción, recategorización, facturación o pasarte a responsable inscripto: te asesora una contadora pública.</p>
+  <div class="row" id="helpLinks"></div>
+</section>
+<section class="box data">
+  <h2>Tus datos</h2>
+  <p class="sub">Lo que cargás queda guardado <b>solo en este dispositivo</b>: no se manda a ningún servidor y nadie más lo ve. Si cambiás de celular o vas a borrar el navegador, exportalo antes.</p>
+  <div class="row"><button type="button" id="exp">Exportar mis datos</button><label class="btn">Importar datos<input type="file" id="imp" accept="application/json,.json"></label><button type="button" id="wipe">Borrar todo</button></div>
+</section>
+<p class="src">Esta app es una ayuda para controlarte; no reemplaza la recategorización en ARCA, que también mira alquileres, superficie y energía. Para el dato oficial usá el Monitor de Facturación de ARCA o consultá con tu contador/a.</p>
+</main>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo" type="button">Deshacer</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'$ '+Math.round(Number(n)||0).toLocaleString('es-AR');
+const fmt2=n=>'$ '+(Number(n)||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const money=s=>{s=String(s||'').replace(/[^\d.,]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(!/^\d+\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');return Math.round((parseFloat(s)||0)*100)/100};
+const LETTERS='ABCDEFGHIJK'.split('');
+// Valores ARCA vigentes desde 01/08/2026: [tope anual, cuota servicios, cuota venta de bienes]
+const V=window.MONO_VALORES||{vigencia:'',tabla:{}};const TAB0=V.tabla;
+
+let D={cat:'A',act:'s',inv:[],tab:null,tabVig:null};
+const T=()=>D.tab||TAB0;
+const LS='monotributo-facil:v1';
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)D=Object.assign(D,o)}catch(e){}
+let saveT=null;
+function save(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){toast('No se pudo guardar en este dispositivo')}}
+
+/* ---------- cálculos ---------- */
+const today=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const sumRange=(from,to)=>D.inv.filter(x=>x.f.slice(0,7)>=from&&x.f.slice(0,7)<=to).reduce((s,x)=>s+x.m,0);
+const monthsBack=(n,base=today())=>{const out=[];const d=new Date(base.getFullYear(),base.getMonth(),1);for(let i=0;i<n;i++){out.unshift(ym(d));d.setMonth(d.getMonth()-1)}return out};
+const catFor=amt=>LETTERS.find(L=>amt<=T()[L][0])||null;
+function nextRecat(){const t=today(),y=t.getFullYear(),feb=new Date(y,1,5,12),aug=new Date(y,7,5,12);
+  if(t<=feb)return {due:feb,from:(y-1)+'-01',to:(y-1)+'-12',rige:'febrero'};
+  if(t<=aug)return {due:aug,from:(y-1)+'-07',to:y+'-06',rige:'agosto'};
+  return {due:new Date(y+1,1,5,12),from:y+'-01',to:y+'-12',rige:'febrero'}}
+function nextQuota(){const t=today();let d=new Date(t.getFullYear(),t.getMonth(),20,12);if(t.getDate()>20)d=new Date(t.getFullYear(),t.getMonth()+1,20,12);return d}
+const dlabel=d=>`${d.getDate()} de ${MES[d.getMonth()]}${d.getFullYear()!==today().getFullYear()?' de '+d.getFullYear():''}`;
+
+/* ---------- animaciones ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,shown=new Map();
+function anim(el,to,f){const from=shown.has(el)?shown.get(el):0;shown.set(el,to);if(RM||from===to){el.textContent=f(to);return}
+  const t0=performance.now(),d=900;cancelAnimationFrame(el._r);const st=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)}
+function celebrate(){if(RM)return;const o=document.createElement('div');o.className='ok';o.innerHTML='<div><svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-17"/></svg></div>';document.body.append(o);setTimeout(()=>o.classList.add('out'),700);setTimeout(()=>o.remove(),1000);
+  const h=document.querySelector('.hero');h.classList.remove('bump');void h.offsetWidth;setTimeout(()=>h.classList.add('bump'),450)}
+let firstRuler=true;
+/* ---------- render ---------- */
+let showAll=false;
+function render(){
+  $('myCat').innerHTML=LETTERS.map(L=>`<option${L===D.cat?' selected':''}>${L}</option>`).join('');$('myAct').value=D.act;
+  const m12=monthsBack(12),tot=sumRange(m12[0],m12[11]),tope=T()[D.cat][0],pct=tot/tope,maxK=T().K[0];
+  const last3=monthsBack(3),avg=sumRange(last3[0],last3[2])/3;
+  anim($('tot12'),tot,fmt);
+  anim($('sTope'),tope,fmt);$('sLeftL').textContent=tot>tope?'Te pasaste del tope por':'Te queda para facturar';anim($('sLeft'),Math.abs(tope-tot),fmt);$('sLeft').style.color=tot>tope?'#ff9a85':'';
+  if(D.inv.length)anim($('sAvg'),avg,fmt);else $('sAvg').textContent='—';anim($('sMon'),tope/12,fmt);
+  const v=$('verdict'),c12=catFor(tot);
+  if(!D.inv.length){v.className='verdict';v.textContent='Cargá lo que facturaste para empezar.'}
+  else if(!c12){v.className='verdict bad';v.textContent=`Superaste el tope de la categoría K (${fmt(maxK)}): podrías quedar excluido del monotributo. Consultá ya con tu contador/a.`}
+  else if(tot>tope){v.className='verdict bad';v.textContent=`Te pasaste del tope de la ${D.cat}. Por lo facturado te corresponde la categoría ${c12}.`}
+  else if(pct>=.8){v.className='verdict amb';v.textContent=`Ojo: ya usaste el ${Math.round(pct*100)}% del tope de tu categoría ${D.cat}.`}
+  else{v.className='verdict ok';v.textContent=`Vas bien: usaste el ${Math.round(pct*100)}% del tope de tu categoría ${D.cat}.`}
+  // regla A..K (escala hasta un poco más que el máximo entre tu tope siguiente y lo facturado)
+  const iMine=LETTERS.indexOf(D.cat),iTop=Math.min(10,Math.max(iMine+2,LETTERS.indexOf(c12||'K')+1)),scale=Math.max(T()[LETTERS[iTop]][0],tot)*1.02;
+  const fw=Math.min(100,tot/scale*100);let r=`<div class="trk"><div class="fill" style="width:${firstRuler&&!RM?0:fw}%;--bs:${fw>0?100/fw*100:100}%" data-w="${fw}"></div></div>`;
+  LETTERS.slice(0,iTop+1).forEach((L,n)=>{const x=T()[L][0]/scale*100;const mine=L===D.cat?' mine':'';r+=`<i class="tick${mine}" style="left:${x}%;--n:${n}"></i><span class="tl${mine}" style="left:${Math.min(97,Math.max(3,x))}%;--n:${n}">${L}</span>`});
+  if(tot>0)r+=`<span class="me num" style="left:${Math.min(88,Math.max(12,tot/scale*100))}%">Vos ${fmt(tot)}</span>`;
+  const oldFill=$('ruler').querySelector('.fill'),prevW=oldFill?oldFill.style.width:null;$('ruler').innerHTML=r;
+  {const f=$('ruler').querySelector('.fill');if(!RM){if(prevW!==null&&!firstRuler)f.style.width=prevW;requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.width=f.dataset.w+'%'))}firstRuler=false}
+  // recategorización
+  const R=nextRecat(),days=Math.ceil((R.due-today())/864e5),sofar=sumRange(R.from,R.to);
+  const pm=monthsBack(12,new Date(+R.to.slice(0,4),+R.to.slice(5)-1,1)),cur=ym(today()),remaining=pm.filter(x=>x>cur).length+(pm.includes(cur)?Math.max(0,1-today().getDate()/30):0);
+  const proj=sofar+avg*remaining,pc=catFor(proj);
+  $('rDate').textContent=`Hasta el ${dlabel(R.due)}`;
+  const per=`${MES[+R.from.slice(5)-1]} ${R.from.slice(0,4)} a ${MES[+R.to.slice(5)-1]} ${R.to.slice(0,4)}`;
+  $('rInfo').innerHTML=D.inv.length?`Faltan ${days} días. Se mira lo facturado de ${esc(per)}: llevás ${esc(fmt(sofar))}. ${remaining>0.1?'Si seguís igual, te correspondería la':'Te corresponde la'} <span class="cat${pc&&pc!==D.cat?' up':''}">${esc(pc||'—')}</span>${pc&&pc!==D.cat?' (hoy estás en la '+esc(D.cat)+')':''}.`:`Faltan ${days} días. Se mira lo facturado de ${esc(per)}.`;
+  const q=nextQuota(),qa=T()[D.cat][D.act==='s'?1:2];
+  anim($('qAmt'),qa,fmt2);$('qInfo').textContent=`Vence el ${dlabel(q)} (o el día hábil siguiente). Categoría ${D.cat}, ${D.act==='s'?'servicios':'venta de bienes'}. Incluye impuesto, jubilación y obra social.`;
+  renderMonths(m12);renderTab(pc);
+}
+function renderMonths(m12){const list=showAll?[...new Set(D.inv.map(x=>x.f.slice(0,7)).concat(m12))].sort():m12;const mx=Math.max(1,...list.map(m=>sumRange(m,m)));
+  let n=0;$('months').innerHTML=list.slice().reverse().map(m=>{n++;const its=D.inv.filter(x=>x.f.slice(0,7)===m).sort((a,b)=>b.f.localeCompare(a.f)),s=its.reduce((t,x)=>t+x.m,0);
+    return `<details class="mon"><summary><b>${MES[+m.slice(5)-1]} ${m.slice(0,4)}</b><span class="bar"><i style="width:${s/mx*100}%;--n:${n}"></i></span><span class="num">${esc(fmt(s))}</span></summary>${its.length?its.map(x=>`<div class="inv"><small class="num">${x.f.slice(8)}/${x.f.slice(5,7)}</small><span>${esc(x.d||(x.t==='m'?'Total del mes':'Factura'))}</span><span class="num">${esc(fmt2(x.m))}</span><button type="button" data-del="${esc(x.id)}">Borrar</button></div>`).join(''):'<div class="empty">Sin facturas este mes.</div>'}</details>`}).join('');
+  $('older').hidden=!D.inv.some(x=>x.f.slice(0,7)<m12[0]);$('older').textContent=showAll?'Ver solo 12 meses':'Ver meses anteriores'}
+let editing=false;
+function renderTab(pc){$('tab').innerHTML=`<tr><th>Cat.</th><th>Tope anual</th><th>Por mes</th><th>Cuota serv.</th><th>Cuota bienes</th></tr>`+LETTERS.map(L=>{const [t,s,b]=T()[L];
+  return editing?`<tr class="ed"><td>${L}</td><td><input data-L="${L}" data-i="0" value="${t}" inputmode="decimal" aria-label="Tope ${L}"></td><td class="num mut">—</td><td><input data-L="${L}" data-i="1" value="${s}" inputmode="decimal" aria-label="Cuota servicios ${L}"></td><td><input data-L="${L}" data-i="2" value="${b}" inputmode="decimal" aria-label="Cuota bienes ${L}"></td></tr>`
+  :`<tr class="${L===D.cat?'mine':''}${pc===L&&pc!==D.cat?' proj':''}"><td>${L}</td><td class="num">${fmt(t)}</td><td class="num">${fmt(t/12)}</td><td class="num">${fmt(s)}</td><td class="num">${fmt(b)}</td></tr>`}).join('');
+  $('edit').textContent=editing?'Guardar valores':'Actualizar valores';$('reset').hidden=!D.tab;$('srcNote').textContent=D.tab?'Estás usando valores que cargaste vos. Verificalos con la tabla oficial de ARCA.':`Valores vigentes desde el ${V.vigencia}, publicados por ARCA. Se actualizan en febrero y agosto, y la app los actualiza sola.`;$('newVals').hidden=!(D.tab&&D.tabVig!==V.vigencia)}
+
+/* ---------- eventos ---------- */
+let undo=null,tt=null;
+function toast(m,fn){$('tMsg').textContent=m;undo=fn;$('tUndo').style.display=fn?'':'none';$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',4500)}
+$('tUndo').onclick=()=>{if(undo)undo();$('toast').style.display='none'};
+$('myCat').onchange=e=>{D.cat=e.target.value;save();render()};
+$('myAct').onchange=e=>{D.act=e.target.value;save();render()};
+let mode='f';
+$('mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));
+  $('aF').type=mode==='m'?'month':'date';$('aF').value=mode==='m'?ym(today()):iso(today());$('aGo').textContent=mode==='m'?'Agregar total del mes':'Agregar factura';$('aD').placeholder=mode==='m'?'Detalle (opcional)':'Cliente o detalle (opcional)'});
+$('aF').value=iso(today());
+$('addF').addEventListener('submit',e=>{e.preventDefault();const m=money($('aM').value);if(!m){$('aM').focus();toast('Poné el monto');return}
+  let f=$('aF').value||iso(today());if(mode==='m'||f.length===7)f=f.slice(0,7)+'-01';
+  const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),f,m,d:$('aD').value.trim(),t:mode};D.inv.push(x);save();render();
+  celebrate();$('aM').value='';$('aD').value='';toast(`Anotado: ${fmt2(m)} en ${MES[+f.slice(5,7)-1]}`,()=>{D.inv=D.inv.filter(y=>y.id!==x.id);save();render()})});
+$('months').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;const x=D.inv.find(y=>y.id===id);D.inv=D.inv.filter(y=>y.id!==id);save();render();toast('Factura borrada',()=>{D.inv.push(x);save();render()})});
+$('older').onclick=()=>{showAll=!showAll;render()};
+$('csv').onclick=async()=>{const t=['Fecha\tDetalle\tMonto'].concat(D.inv.slice().sort((a,b)=>a.f.localeCompare(b.f)).map(x=>[x.f.split('-').reverse().join('/'),x.d||(x.t==='m'?'Total del mes':'Factura'),String(x.m).replace('.',',')].join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);toast('Copiado: pegalo en Excel')}catch(e){toast('No se pudo copiar')}};
+$('edit').onclick=()=>{if(!editing){editing=true;$('tabBox').open=true;renderTab();return}
+  const nt=JSON.parse(JSON.stringify(T()));let bad=false;document.querySelectorAll('#tab input').forEach(i=>{const v=money(i.value);if(!v)bad=true;nt[i.dataset.L][+i.dataset.i]=v});
+  if(bad){toast('Revisá: hay valores vacíos o en cero');return}
+  if(LETTERS.some((L,k)=>k&&nt[L][0]<=nt[LETTERS[k-1]][0])){toast('Los topes tienen que ir de menor a mayor');return}
+  D.tab=nt;D.tabVig=V.vigencia;editing=false;save();render();toast('Valores actualizados')};
+$('reset').onclick=()=>{const old=D.tab;D.tab=null;editing=false;save();render();toast('Usando los valores oficiales',()=>{D.tab=old;save();render()})};
+
+/* ---------- contacto, exportar, importar ---------- */
+{const C=window.MONO_CONTACTO||{},L=[];
+ if(C.whatsapp)L.push(`<a class="wa" href="https://wa.me/${encodeURIComponent(String(C.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent('Hola! Vengo de Monotributo fácil y quiero hacer una consulta.')}" target="_blank" rel="noopener">Escribime por WhatsApp</a>`);
+ if(C.instagram)L.push(`<a href="https://instagram.com/${encodeURIComponent(String(C.instagram).replace(/^@/,''))}" target="_blank" rel="noopener">Seguime en Instagram</a>`);
+ if(L.length){$('helpLinks').innerHTML=L.join('');$('help').hidden=false}}
+$('exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'monotributo-facil',v:1,fecha:new Date().toISOString(),datos:D},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`monotributo-facil-${iso(today())}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Datos exportados: guardá el archivo')};
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),d=o&&o.datos;if(!d||!Array.isArray(d.inv))throw 0;
+  const old=JSON.parse(JSON.stringify(D)),ids=new Set(D.inv.map(x=>x.id));let n=0;for(const x of d.inv){if(x&&x.f&&+x.m&&!ids.has(x.id)){D.inv.push({id:String(x.id||Math.random()),f:String(x.f).slice(0,10),m:+x.m,d:String(x.d||''),t:x.t==='m'?'m':'f'});n++}}
+  if(LETTERS.includes(d.cat))D.cat=d.cat;if(d.act==='s'||d.act==='b')D.act=d.act;save();render();toast(`Importé ${n} factura${n===1?'':'s'}`,()=>{D=old;save();render()})}catch(err){toast('Ese archivo no es una copia de Monotributo fácil')}};
+$('wipe').onclick=()=>{const b=$('wipe');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{b.dataset.c='';b.textContent='Borrar todo'},3000);return}
+  const old=JSON.parse(JSON.stringify(D));D={cat:'A',act:'s',inv:[],tab:null,tabVig:null};b.dataset.c='';b.textContent='Borrar todo';save();render();toast('Borré todos tus datos',()=>{D=old;save();render()})};
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
