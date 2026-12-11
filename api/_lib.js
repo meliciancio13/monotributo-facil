@@ -1,6 +1,7 @@
 // Funciones compartidas del cobro (no es una ruta: Vercel ignora archivos que empiezan con _).
 const env = (k) => { const v = process.env[k]; if (!v) throw new Error('Falta la variable ' + k); return v; };
-const PRECIO = () => Number(process.env.PRECIO || 9900);
+// Precio de venta. Para cambiarlo, cambiá este número (la variable PRECIO de Vercel se usó solo para pruebas).
+const PRECIO = () => 9900;
 const SITE = () => (process.env.SITE_URL || 'https://monotributo-facil.vercel.app').replace(/\/$/, '');
 
 // Devuelve el usuario de Supabase dueño del token, o null.
