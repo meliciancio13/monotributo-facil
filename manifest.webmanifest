@@ -1,13 +1,13 @@
 {
   "name": "Monotributo fácil",
   "short_name": "Monotributo",
-  "description": "Controlá tu facturación y tu categoría de monotributo. By Meliciancio.",
+  "description": "Controlá tu facturación y tu categoría de monotributo.",
   "lang": "es-AR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f4a33",
+  "background_color": "#f7f3ec",
   "theme_color": "#0f4a33",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
