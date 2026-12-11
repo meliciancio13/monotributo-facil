@@ -18,6 +18,8 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <script src="/valores.js"></script>
 <script src="/contacto.js"></script>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -182,6 +184,145 @@ details.tab[open] summary::after{content:"Ocultar"}
 @keyframes barIn{from{transform:scaleY(0);opacity:0}}
 #intro h2{margin:0;font-size:30px;font-weight:700;letter-spacing:-.035em;opacity:0;animation:fadeUp .6s ease 1.5s forwards}
 #intro p{margin:-8px 0 0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600;opacity:0;animation:fadeUp .6s ease 1.75s forwards}
+/* ---- secciones y barra inferior ---- */
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.view:not([data-view=inicio]) .box,.view:not([data-view=inicio]) .help{animation-delay:.04s}
+.toast{bottom:calc(98px + env(safe-area-inset-bottom))!important;z-index:25!important}
+.view{display:none}.view.on{display:block;animation:viewIn .35s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tabbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:grid;grid-template-columns:repeat(3,1fr);width:min(420px,calc(100% - 28px));padding:6px;border-radius:26px;
+ background:light-dark(rgba(255,255,255,.72),rgba(30,29,26,.72));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glassB);box-shadow:0 18px 40px -16px rgba(30,40,30,.35)}
+.tabbar button{position:relative;z-index:1;display:flex;text-align:center;line-height:1.15;flex-direction:column;align-items:center;gap:2px;min-height:54px;background:none;border-radius:20px;padding:4px 0;color:var(--mut);font-size:11px;font-weight:600}
+.tabbar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:#fff}
+.tabbar .pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:20px;background:linear-gradient(145deg,#2aa868,#14603f);box-shadow:0 8px 18px -8px rgba(31,138,82,.7);transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+/* ---- botón calendario ---- */
+.calbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:22px;margin:0 0 12px;min-height:72px}
+.calbtn b{display:block;font-size:16px}.calbtn small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.ic2{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#2aa868,#14603f);color:#fff}
+.ic2 svg,.ic3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---- títulos con ícono ---- */
+.ttl{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.ttl .sub{margin:0}
+.ic3{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center}
+.c1{background:var(--mint);color:var(--em)}.c2{background:light-dark(#fdeee4,#3a271c);color:light-dark(#c4622d,#f3b089)}
+.c3{background:light-dark(#efe9fb,#2a2540);color:light-dark(#6a55c9,#b9aaf5)}.c4{background:light-dark(#e6f0fb,#1c2a3a);color:light-dark(#2f6fb3,#8fc0f2)}
+/* ---- cuotas ---- */
+.paid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.paid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:4px;border-radius:16px;font-size:12px;font-weight:600;background:var(--field);color:var(--mut)}
+.paid button b{font-size:14px;color:var(--ink);text-transform:capitalize}
+.paid button i{font-style:normal;font-size:16px;line-height:1}
+.paid button.ok{background:var(--mint);color:var(--em)}
+.paid button.due{background:light-dark(#fde8e4,#3a1c18);color:light-dark(#b53a2c,#ff9f8f)}
+.paid button.soon{background:light-dark(#fff4dc,#3a2f15);color:light-dark(#9a6a00,#ffd27a)}
+.paid button.pop{animation:popc .35s cubic-bezier(.3,1.6,.5,1)}
+.pmsg{margin:10px 2px 0;font-size:14px;color:var(--mut)}.pmsg.bad{color:light-dark(#b53a2c,#ff9f8f);font-weight:600}
+@media(max-width:380px){.paid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ---- simulador ---- */
+.simOut{margin-top:12px;border-radius:18px;padding:14px 16px;background:var(--field);transition:background .4s}
+.simOut p{margin:0}.simOut .big2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+.simOut.ok{background:var(--mint)}.simOut.ok .big2{color:var(--em)}
+.simOut.amb{background:light-dark(#fff4dc,#3a2f15)}.simOut.amb .big2{color:light-dark(#9a6a00,#ffd27a)}
+.simOut.bad{background:light-dark(#fde8e4,#3a1c18)}.simOut.bad .big2{color:light-dark(#b53a2c,#ff9f8f)}
+.simOut ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink)}.simOut li{margin:3px 0}
+/* ---- parámetros ---- */
+.pars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pars label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
+.pars label:first-child{grid-column:1/-1}
+.pars input:not([type=checkbox]){min-height:48px;border:1px solid transparent;border-radius:14px;background:var(--field);padding:0 14px;width:100%;color:var(--ink);font-weight:500}
+.pars .chk{grid-column:1/-1;flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;color:var(--ink);font-size:14px}
+.pars .chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--em);flex:none}.pars .chk small{color:var(--mut)}
+.parOut{margin-top:12px;display:grid;gap:6px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--field);font-size:14px}
+.prow b{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:14px}
+.prow.up b{background:#d98a00;color:#fff}.prow.x b{background:#c0392b;color:#fff}
+.pres{padding:12px 14px;border-radius:16px;font-weight:600;font-size:15px;background:var(--mint);color:light-dark(#0f4a33,#bfe9cf)}.pres.up{background:light-dark(#fff4dc,#3a2f15);color:light-dark(#7a5300,#ffd27a)}.pres.x{background:light-dark(#fde8e4,#3a1c18);color:light-dark(#9c2f22,#ff9f8f)}
+/* ---- clientes ---- */
+.cli{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.cli:first-child{border-top:0}
+.cli .pos{font-weight:700;color:var(--mut);font-size:14px}.cli .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cli .am{font-weight:700;text-align:right}.cli .am small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.cli .bar{grid-column:2/-1;height:6px;border-radius:3px;background:var(--field);overflow:hidden}
+.cli .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#6a55c9,#b9aaf5);transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+.note{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:light-dark(#efe9fb,#2a2540);font-size:14px;color:light-dark(#4b3a99,#d4caff)}
+.wide{width:100%}
+/* ---- guía y preguntas ---- */
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;border-radius:16px;background:var(--field);font-size:14.5px;line-height:1.45}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--em);color:#fff;font-weight:700;font-size:14px}
+.steps b{display:block;font-size:15px}
+.lnk{display:inline-flex;margin-top:12px;font-weight:600;color:var(--em);text-decoration:none}
+.faq details{border-top:1px solid var(--line)}.faq details:first-of-type{border-top:0}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:52px;font-weight:600;font-size:15px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--field);color:var(--em);font-size:18px;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 14px;font-size:14.5px;color:var(--mut);line-height:1.55}
+.faq details[open] p{animation:fadeUp .3s ease both}
+/* ---- llamado a la profesional ---- */
+.cta:empty{display:none}
+.cta{margin-top:14px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#16633f,#0c3826);color:#f2fbf5}
+.cta p{margin:0;flex:1;font-size:14px;font-weight:600}
+.cta a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:#fff;color:#0f4a33;font-weight:700;text-decoration:none;font-size:14px}
+/* ---- resumen para imprimir ---- */
+#report{display:none}
+@media print{
+ body{background:#fff!important;color:#111!important}body::before,main,.tabbar,.toast,#intro,.okfx{display:none!important}
+ #report{display:block!important;font:11pt/1.45 Inter,Arial,sans-serif;color:#111;padding:0 4mm}
+ #report h1{font-size:20pt;margin:0 0 2pt;letter-spacing:-.02em}#report h2{font-size:12.5pt;margin:16pt 0 6pt;color:#0f4a33;border-bottom:1.5pt solid #1f8a52;padding-bottom:3pt}
+ #report .meta{color:#555;font-size:10pt;margin:0 0 10pt}
+ #report .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6pt}#report .kpis div{border:1pt solid #ccd;border-radius:6pt;padding:6pt 8pt}#report .kpis span{display:block;font-size:8.5pt;color:#555}#report .kpis b{font-size:12pt}
+ #report table{width:100%;border-collapse:collapse;font-size:10pt}#report th,#report td{padding:4pt 6pt;border-bottom:.75pt solid #ddd;text-align:right}#report th:first-child,#report td:first-child{text-align:left}#report th{color:#555;font-weight:600}
+ #report .verd{padding:8pt 10pt;border-radius:6pt;background:#e8f5ee;font-weight:600}#report .verd.amb{background:#fff3d6}#report .verd.bad{background:#fde4df}
+ #report .foot{margin-top:18pt;font-size:8.5pt;color:#666}
+ @page{margin:14mm}
+}
+/* ---- pantalla de compra ---- */
+body.locked main,body.locked .tabbar{display:none}
+#gate{position:fixed;inset:0;z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(50% 30% at 10% 5%,light-dark(rgba(248,196,168,.55),rgba(248,196,168,.10)),transparent 70%),radial-gradient(45% 30% at 95% 15%,light-dark(rgba(201,188,244,.55),rgba(160,140,240,.12)),transparent 70%),radial-gradient(60% 40% at 60% 100%,light-dark(rgba(150,214,178,.5),rgba(60,180,120,.12)),transparent 70%),var(--bg)}
+#gate[hidden]{display:none}
+.gwrap{max-width:460px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom));text-align:center}
+.glogo{width:76px;height:76px;margin:0 auto 14px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#2aa868,#14603f);box-shadow:0 18px 40px -12px rgba(31,138,82,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.gwrap h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.035em}
+.glead{margin:8px auto 20px;color:var(--mut);font-size:16px;max-width:34ch}
+.gfeat{list-style:none;margin:0 0 18px;padding:16px 18px;text-align:left;display:grid;gap:10px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glassB);box-shadow:var(--sh)}
+.gfeat li{position:relative;padding-left:32px;font-size:14.5px;line-height:1.4;color:var(--mut)}.gfeat b{color:var(--ink);font-weight:600}
+.gfeat li::before{content:'';position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%231f8a52' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.gprice{margin:4px 0 16px}.gprice span{display:block;font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1.1}.gprice small{color:var(--mut);font-size:14px;font-weight:500}
+.gbox{display:grid;gap:10px}
+.gbox input{min-height:54px;border:1px solid transparent;border-radius:16px;background:var(--glass);border-color:var(--glassB);padding:0 16px;font-size:17px;text-align:center;color:var(--ink)}
+.gbox input:focus{outline:none;border-color:color-mix(in srgb,var(--em) 50%,transparent)}
+.gbox .code{letter-spacing:.4em;font-size:24px;font-weight:700}
+.gbox .pri{min-height:56px;font-size:17px}
+.gbox .sec{background:none;color:var(--em);font-weight:600;min-height:44px}
+.gbox p{margin:0;color:var(--mut);font-size:14.5px}
+.gbox .mp{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.spin{width:34px;height:34px;margin:6px auto;border-radius:50%;border:3.5px solid var(--mint);border-top-color:var(--em);animation:sp 0.9s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.gmsg{min-height:1.4em;margin:10px 0 0;font-size:14px;font-weight:600;color:light-dark(#b53a2c,#ff9f8f)}.gmsg.ok{color:var(--em)}
+.gfine{margin:14px auto 6px;font-size:12.5px;color:var(--mut);max-width:38ch}
+.glinks{margin:0;font-size:12.5px;color:var(--mut)}
+.lk{background:none;min-height:32px;padding:0 2px;font-size:12.5px;font-weight:600;color:var(--mut);text-decoration:underline}
+#modal{border:0;border-radius:24px;padding:22px;max-width:min(440px,calc(100% - 32px));background:var(--bg);color:var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+#modal::backdrop{background:rgba(10,20,15,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#modal h2{margin:0 0 8px;font-size:20px;letter-spacing:-.02em}#modal p,#modal li{font-size:14.5px;color:var(--mut);line-height:1.5}#modal ol{padding-left:20px}
+#modal .pri{margin-top:12px}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.foot2{margin:12px 4px 0;font-size:12px;color:var(--mut)}
+/* ---- cuota mensual ---- */
+.cuo{display:grid;gap:8px}
+.crow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--field);cursor:pointer;transition:opacity .25s}
+.crow.fixed{cursor:default}.crow input{position:absolute;opacity:0;pointer-events:none}
+.crow .cl{flex:1;font-weight:600;font-size:15px;line-height:1.3}.crow .cl small{display:block;font-weight:500;font-size:12.5px;color:var(--mut)}
+.crow>b{font-size:15px}
+.ck{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid color-mix(in srgb,var(--mut) 55%,transparent);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.crow.fixed .ck,.crow input:checked+.ck{background:var(--em);border-color:var(--em)}
+.crow.fixed .ck{opacity:.55}
+.crow.fixed .ck::after,.crow input:checked+.ck::after{content:'';width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.crow input:focus-visible+.ck{outline:3px solid color-mix(in srgb,var(--em) 55%,transparent);outline-offset:2px}
+.crow.off{opacity:.55}.crow.off>b{text-decoration:line-through}
+.crow.adh{cursor:default}.crow.adh[hidden]{display:none}
+.stp{display:flex;align-items:center;gap:6px}.stp button{min-height:36px;width:36px;padding:0;border-radius:12px;font-size:18px;background:light-dark(#fff,rgba(255,255,255,.1))}.stp b{min-width:18px;text-align:center}
+.ctot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#1f8a52,#0f4a33);color:#fff}
+.ctot span{font-weight:600}.ctot b{font-size:24px;letter-spacing:-.02em}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:light-dark(rgba(255,255,255,.92),rgba(36,35,31,.95))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#intro{display:none}}
 </style>
@@ -193,6 +334,27 @@ details.tab[open] summary::after{content:"Ocultar"}
   <h2>Monotributo fácil</h2><p>Tu facturación, al día</p>
 </div>
 <script>{const i=document.getElementById('intro'),end=()=>{if(!i.isConnected)return;i.classList.add('out');setTimeout(()=>i.remove(),500)};setTimeout(end,2500);i.addEventListener('click',end)}</script>
+<div id="gate" hidden>
+ <div class="gwrap">
+  <div class="glogo"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M11 30v-8M20 30v-14M29 30v-20" stroke="#fff" stroke-width="4.6" fill="none" stroke-linecap="round"/></svg></div>
+  <h1>Monotributo fácil</h1>
+  <p class="glead">Tu facturación, tu categoría y tus vencimientos, bajo control. Pensada por una contadora pública.</p>
+  <ul class="gfeat">
+   <li><b>Cuánto llevás facturado</b> en los últimos 12 meses y cuánto te falta para el tope</li>
+   <li><b>Semáforo</b>: verde si venís bien, amarillo si te acercás, rojo si te pasaste</li>
+   <li><b>Simulador</b> para saber si podés aceptar un trabajo sin cambiar de categoría</li>
+   <li><b>Recordatorios</b> de la cuota y de la recategorización en tu calendario</li>
+   <li><b>Resumen en PDF</b> para tu contador/a y ranking de clientes</li>
+   <li><b>Valores de ARCA actualizados</b> solos cada febrero y agosto</li>
+  </ul>
+  <div class="gprice"><span class="num" id="gPrecio">$ 9.900</span><small>Pago único · sin suscripción · la usás para siempre</small></div>
+  <div class="gbox" id="gBox"></div>
+  <p class="gmsg" id="gMsg" role="status"></p>
+  <p class="gfine">Pagás con Mercado Pago: tarjeta de crédito, débito o dinero en cuenta. Tus datos de facturación quedan guardados solo en tu celular.</p>
+  <p class="glinks"><button type="button" class="lk" data-modal="terms">Términos y condiciones</button> · <button type="button" class="lk" data-modal="arre">Botón de arrepentimiento</button></p>
+ </div>
+</div>
+<dialog id="modal"><div id="modalIn"></div><button type="button" class="pri wide" id="modalOk">Entendido</button></dialog>
 <main>
 <header class="hd">
   <div class="t"><p class="hi" id="hi">Hola</p><h1>Monotributo fácil</h1></div>
@@ -203,6 +365,8 @@ details.tab[open] summary::after{content:"Ocultar"}
   <label>Actividad <select id="myAct" aria-label="Tipo de actividad"><option value="s">Servicios</option><option value="b">Venta de bienes</option></select></label>
 </div>
 
+<!-- ================= INICIO ================= -->
+<div class="view on" data-view="inicio">
 <section class="hero" id="hero" aria-live="polite">
   <div class="hbg amb" aria-hidden="true"></div><div class="hbg bad" aria-hidden="true"></div>
   <p class="k">Facturado en los últimos 12 meses</p>
@@ -222,6 +386,21 @@ details.tab[open] summary::after{content:"Ocultar"}
   <div class="cd"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="4"/><path d="M2.5 10.5h19M7 15h3"/></svg></div><h3>Próxima cuota</h3><div class="d num" id="qAmt">—</div><p id="qInfo"></p></div>
 </div>
 
+<section class="box" id="cuoBox">
+  <h2>Tu cuota mensual</h2>
+  <p class="sub">Tildá lo que pagás. Si trabajás en relación de dependencia, la jubilación y la obra social ya las aportás ahí.</p>
+  <div class="cuo">
+    <div class="crow fixed"><span class="ck"></span><span class="cl">Impuesto integrado<small>Lo paga todo monotributista</small></span><b class="num" id="cImp"></b></div>
+    <label class="crow"><input type="checkbox" id="cSipa"><span class="ck"></span><span class="cl">Jubilación (SIPA)<small>No la pagás si ya aportás en relación de dependencia</small></span><b class="num" id="cSipaV"></b></label>
+    <label class="crow"><input type="checkbox" id="cOs"><span class="ck"></span><span class="cl">Obra social<small>No la pagás si ya tenés por tu trabajo en relación de dependencia</small></span><b class="num" id="cOsV"></b></label>
+    <div class="crow adh" id="adhRow"><span class="cl">Familiares en tu obra social<small>Cada uno suma <span id="cAdhU"></span></small></span><div class="stp"><button type="button" id="adhM" aria-label="Quitar familiar">−</button><b id="adhN">0</b><button type="button" id="adhP" aria-label="Sumar familiar">+</button></div></div>
+  </div>
+  <div class="ctot"><span>Total por mes</span><b class="num" id="cTot"></b></div>
+  <p class="src" id="cNote"></p>
+</section>
+
+<button type="button" class="calbtn glass" id="cal"><span class="ic2"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></span><span><b>Agendame los vencimientos</b><small>Cuota del 20 y recategorizaciones, con aviso, en el calendario de tu celu</small></span></button>
+
 <section class="box">
   <h2>Anotá lo que facturás</h2>
   <p class="sub">Cada factura que hacés, o el total de cada mes si te resulta más fácil.</p>
@@ -229,9 +408,17 @@ details.tab[open] summary::after{content:"Ocultar"}
   <form class="add" id="addF">
     <input id="aM" inputmode="decimal" placeholder="Monto ($)" aria-label="Monto" required>
     <input id="aF" type="date" aria-label="Fecha" required>
-    <input id="aD" class="w" placeholder="Cliente o detalle (opcional)" aria-label="Detalle">
+    <input id="aD" class="w" placeholder="Cliente (para tu ranking)" aria-label="Cliente o detalle" list="cliList">
+    <datalist id="cliList"></datalist>
     <button class="pri w" type="submit" id="aGo">Agregar factura</button>
   </form>
+</section>
+
+<section class="box">
+  <h2>Tus cuotas</h2>
+  <p class="sub">Tocá cada mes cuando pagues la cuota. Vence el 20 (o el día hábil siguiente).</p>
+  <div class="paid" id="paid"></div>
+  <p class="pmsg" id="paidMsg"></p>
 </section>
 
 <section class="box">
@@ -239,6 +426,78 @@ details.tab[open] summary::after{content:"Ocultar"}
   <p class="sub">Tocá un mes para ver sus facturas.</p>
   <div id="months"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="older">Ver meses anteriores</button><button type="button" id="csv">Copiar para Excel</button></div>
+</section>
+</div>
+
+<!-- ================= HERRAMIENTAS ================= -->
+<div class="view" data-view="herr">
+<section class="box sim" id="simBox">
+  <div class="ttl"><span class="ic3 c1"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h7.5a3 3 0 0 1 0 6H8.5a3 3 0 0 0 0 6H17"/></svg></span><div><h2>¿Puedo facturar esto?</h2><p class="sub">Antes de aceptar un trabajo, fijate si te pasás de categoría.</p></div></div>
+  <div class="add">
+    <input id="sAmt" inputmode="decimal" placeholder="Monto ($)" aria-label="Monto a facturar">
+    <input id="sMonth" type="month" aria-label="Mes en que lo facturarías">
+  </div>
+  <div class="simOut" id="simOut" aria-live="polite"><p class="mut">Escribí un monto y te digo cómo quedás.</p></div>
+  <div class="cta" data-cta="Te ayudo a planificar tu facturación"></div>
+</section>
+
+<section class="box" id="parBox">
+  <div class="ttl"><span class="ic3 c2"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg></span><div><h2>Local, luz y alquiler</h2><p class="sub">ARCA no mira solo lo que facturás. Si trabajás desde casa sin local, dejalo en cero.</p></div></div>
+  <div class="pars">
+    <label>Alquiler del local (por año)<input id="pAlq" inputmode="decimal" placeholder="$ 0"></label>
+    <label>Superficie del local (m²)<input id="pSup" inputmode="decimal" placeholder="0"></label>
+    <label>Luz consumida en el año (kWh)<input id="pEne" inputmode="decimal" placeholder="0"></label>
+    <label class="chk"><input type="checkbox" id="pChica"><span>Mi local está en una localidad de hasta 40.000 habitantes <small>(ahí no cuenta la superficie)</small></span></label>
+  </div>
+  <div class="parOut" id="parOut"></div>
+  <p class="src">El consumo de luz lo ves sumando los kWh de tus facturas del último año. Si vendés productos, ningún artículo puede costar más de <span id="pPrecio"></span> por unidad.</p>
+</section>
+
+<section class="box" id="cliBox">
+  <div class="ttl"><span class="ic3 c3"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.6c1.8.6 3 2.4 3.5 5.4"/></svg></span><div><h2>Tus clientes</h2><p class="sub">Quién te deja más plata en los últimos 12 meses.</p></div></div>
+  <div id="cliList2"></div>
+</section>
+
+<section class="box" id="repBox">
+  <div class="ttl"><span class="ic3 c4"><svg viewBox="0 0 24 24"><path d="M14 3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V9z"/><path d="M14 3v6h6M8.5 13h7M8.5 17h5"/></svg></span><div><h2>Resumen para tu contador/a</h2><p class="sub">Una hoja prolija con tu facturación, categoría y proyección. Guardala como PDF y mandala por WhatsApp o mail.</p></div></div>
+  <button type="button" class="pri wide" id="rep">Armar resumen en PDF</button>
+</section>
+</div>
+
+<!-- ================= AYUDA ================= -->
+<div class="view" data-view="ayuda">
+<section class="box guide">
+  <div class="ttl"><span class="ic3 c1"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><div><h2>Cómo recategorizarte en ARCA</h2><p class="sub">Hasta el 5 de febrero y el 5 de agosto, solo si cambió algo.</p></div></div>
+  <ol class="steps">
+    <li><b>Entrá a arca.gob.ar</b> con tu CUIT y clave fiscal.</li>
+    <li><b>Abrí el servicio «Monotributo».</b> Si no lo ves, agregalo desde «Administrador de Relaciones de Clave Fiscal».</li>
+    <li><b>Tocá «Recategorizarme»</b> y después «Continuar recategorización».</li>
+    <li><b>Revisá y completá tus datos:</b> lo facturado en los últimos 12 meses, la superficie del local, la luz consumida y el alquiler. Los números de esta app te sirven de referencia.</li>
+    <li><b>Confirmá la categoría</b> que te propone el sistema.</li>
+    <li><b>Descargá el comprobante (F.184) y la nueva credencial de pago.</b> Desde ese mes pagás la cuota nueva, que vence el 20.</li>
+  </ol>
+  <p class="src">Si seguís en la misma categoría no tenés que hacer nada. Si no te recategorizás y ARCA detecta que te correspondía otra, puede recategorizarte de oficio y cobrarte una multa.</p>
+  <a class="lnk" href="https://www.arca.gob.ar/monotributo/" target="_blank" rel="noopener">Ir al sitio de Monotributo de ARCA ↗</a>
+  <div class="cta" data-cta="¿Preferís que te lo haga una contadora?"></div>
+</section>
+
+<section class="box faq">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Qué pasa si me paso del tope de mi categoría?</summary><p>En la próxima recategorización (febrero o agosto) tenés que subir a la categoría que te corresponde, y desde ese mes pagás una cuota más alta. Si superás el tope de la K, que es la más alta, quedás excluido del monotributo y pasás al régimen general (responsable inscripto).</p></details>
+  <details><summary>¿Qué meses mira ARCA para recategorizarme?</summary><p>Siempre los últimos 12 meses. En la recategorización de febrero mira de enero a diciembre del año anterior; en la de agosto, de julio a junio.</p></details>
+  <details><summary>¿Tengo que recategorizarme aunque no haya cambiado nada?</summary><p>No. Si tus ingresos, alquiler, superficie y consumo de luz siguen dentro de tu categoría, no tenés que hacer el trámite.</p></details>
+  <details><summary>¿Qué incluye la cuota mensual?</summary><p>El impuesto integrado, el aporte jubilatorio y la obra social. Si trabajás en relación de dependencia o sos jubilado/a, algunas partes no se pagan; tu credencial de pago muestra el monto exacto.</p></details>
+  <details><summary>¿Qué pasa si no pago la cuota?</summary><p>Se generan intereses. Si acumulás 10 meses seguidos de deuda, ARCA puede darte de baja automáticamente del monotributo y no vas a poder facturar. Las deudas se pueden regularizar con planes de pago.</p></details>
+  <details><summary>¿Hay un límite para lo que gasto?</summary><p>Sí. Si tus compras y gastos de la actividad superan cierto porcentaje de los topes de ingresos que fija la ley (80% si vendés productos, 40% si prestás servicios), ARCA puede excluirte. Si gastás mucho en relación a lo que facturás, consultalo con tu contador/a.</p></details>
+  <details><summary>¿Hay un tope de precio si vendo productos?</summary><p>Sí: ningún producto puede venderse a más de <span class="pmax"></span> por unidad. Si vendés algo más caro, quedás excluido.</p></details>
+  <details><summary>¿Y los ingresos brutos de mi provincia?</summary><p>Depende de la provincia. En algunas ya se paga junto con la cuota del monotributo (régimen simplificado) y en otras se paga aparte. Consultalo en la agencia de recaudación de tu provincia.</p></details>
+  <p class="src">Información general basada en lo publicado por ARCA. Cada caso puede tener particularidades.</p>
+</section>
+
+<section class="help" id="help" hidden>
+  <h2>¿Necesitás ayuda con tu monotributo?</h2>
+  <p>Inscripción, recategorización, facturación o pasarte a responsable inscripto: te asesora una contadora pública.</p>
+  <div class="row" id="helpLinks"></div>
 </section>
 
 <section class="box">
@@ -248,26 +507,33 @@ details.tab[open] summary::after{content:"Ocultar"}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="edit">Actualizar valores</button><button type="button" id="reset" hidden>Usar los oficiales</button></div>
   </details>
 </section>
-<section class="help" id="help" hidden>
-  <h2>¿Necesitás ayuda con tu monotributo?</h2>
-  <p>Inscripción, recategorización, facturación o pasarte a responsable inscripto: te asesora una contadora pública.</p>
-  <div class="row" id="helpLinks"></div>
-</section>
 <section class="box data">
   <h2>Tus datos</h2>
   <p class="sub">Lo que cargás queda guardado <b>solo en este dispositivo</b>: no se manda a ningún servidor y nadie más lo ve. Si cambiás de celular o vas a borrar el navegador, exportalo antes.</p>
   <div class="row"><button type="button" id="exp">Exportar mis datos</button><label class="btn">Importar datos<input type="file" id="imp" accept="application/json,.json"></label><button type="button" id="wipe">Borrar todo</button></div>
+  <div class="acct" id="acct"></div>
 </section>
-<p class="src">Esta app es una ayuda para controlarte; no reemplaza la recategorización en ARCA, que también mira alquileres, superficie y energía. Para el dato oficial usá el Monitor de Facturación de ARCA o consultá con tu contador/a.</p>
+<p class="src">Esta app es una ayuda para controlarte y no reemplaza el trámite en ARCA. Para el dato oficial usá el Monitor de Facturación de ARCA o consultá con tu contador/a.</p>
+<p class="foot2"><button type="button" class="lk" data-modal="terms">Términos y condiciones</button> · <button type="button" class="lk" data-modal="arre">Botón de arrepentimiento</button></p>
+</div>
 </main>
+
+<nav class="tabbar" id="tabbar" aria-label="Secciones">
+  <span class="pill" id="pill" aria-hidden="true"></span>
+  <button type="button" data-v="inicio" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Inicio</span></button>
+  <button type="button" data-v="herr"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V7M19 20V4"/></svg><span>Herramientas</span></button>
+  <button type="button" data-v="ayuda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7M12 17h.01"/></svg><span>Preguntas frecuentes</span></button>
+</nav>
+<div id="report" aria-hidden="true"></div>
+
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo" type="button">Deshacer</button></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>'$ '+Math.round(Number(n)||0).toLocaleString('es-AR');
-const fmt2=n=>'$ '+(Number(n)||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>'$\u00a0'+Math.round(Number(n)||0).toLocaleString('es-AR');
+const fmt2=n=>'$\u00a0'+(Number(n)||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -277,7 +543,8 @@ const LETTERS='ABCDEFGHIJK'.split('');
 // Valores ARCA vigentes desde 01/08/2026: [tope anual, cuota servicios, cuota venta de bienes]
 const V=window.MONO_VALORES||{vigencia:'',tabla:{}};const TAB0=V.tabla;
 
-let D={cat:'A',act:'s',inv:[],tab:null,tabVig:null};
+const D0=()=>({cat:'A',act:'s',inv:[],tab:null,tabVig:null,par:{alq:0,sup:0,ene:0,chica:false},paid:{},since:ym(new Date()),ap:{sipa:true,os:true,adh:0}});
+let D=D0();
 const T=()=>D.tab||TAB0;
 const LS='monotributo-facil:v1';
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)D=Object.assign(D,o)}catch(e){}
@@ -329,13 +596,13 @@ function render(){
   // recategorización
   const R=nextRecat(),days=Math.ceil((R.due-today())/864e5),sofar=sumRange(R.from,R.to);
   const pm=monthsBack(12,new Date(+R.to.slice(0,4),+R.to.slice(5)-1,1)),cur=ym(today()),remaining=pm.filter(x=>x>cur).length+(pm.includes(cur)?Math.max(0,1-today().getDate()/30):0);
-  const proj=sofar+avg*remaining,pc=catFor(proj);
+  const proj=sofar+avg*remaining,pc0=catFor(proj),pp=parCat().c,pc=pc0&&pp!=='X'?maxCat(pc0,pp):null;
   $('rDate').textContent=`Hasta el ${dlabel(R.due)}`;
   const per=`${MES[+R.from.slice(5)-1]} ${R.from.slice(0,4)} a ${MES[+R.to.slice(5)-1]} ${R.to.slice(0,4)}`;
   $('rInfo').innerHTML=D.inv.length?`Faltan ${days} días. Se mira lo facturado de ${esc(per)}: llevás ${esc(fmt(sofar))}. ${remaining>0.1?'Si seguís igual, te correspondería la':'Te corresponde la'} <span class="cat${pc&&pc!==D.cat?' up':''}">${esc(pc||'—')}</span>${pc&&pc!==D.cat?' (hoy estás en la '+esc(D.cat)+')':''}.`:`Faltan ${days} días. Se mira lo facturado de ${esc(per)}.`;
-  const q=nextQuota(),qa=T()[D.cat][D.act==='s'?1:2];
-  anim($('qAmt'),qa,fmt2);$('qInfo').textContent=`Vence el ${dlabel(q)} (o el día hábil siguiente). Categoría ${D.cat}, ${D.act==='s'?'servicios':'venta de bienes'}. Incluye impuesto, jubilación y obra social.`;
-  renderMonths(m12);renderTab(pc);
+  const q=nextQuota(),qa=cuota(D.cat);
+  anim($('qAmt'),qa,fmt2);$('qInfo').textContent=`Vence el ${dlabel(q)} (o el día hábil siguiente). Categoría ${D.cat}, ${D.act==='s'?'servicios':'venta de bienes'}. ${cuotaTxt()}`;
+  renderMonths(m12);renderTab(pc);renderPaid();renderCli();renderPar();renderCuota();sim();
 }
 function renderMonths(m12){const list=showAll?[...new Set(D.inv.map(x=>x.f.slice(0,7)).concat(m12))].sort():m12;const mx=Math.max(1,...list.map(m=>sumRange(m,m)));
   let n=0;$('months').innerHTML=list.slice().reverse().map(m=>{n++;const its=D.inv.filter(x=>x.f.slice(0,7)===m).sort((a,b)=>b.f.localeCompare(a.f)),s=its.reduce((t,x)=>t+x.m,0);
@@ -376,17 +643,178 @@ $('reset').onclick=()=>{const old=D.tab;D.tab=null;editing=false;save();render()
 {const C=window.MONO_CONTACTO||{},L=[];
  if(C.whatsapp)L.push(`<a class="wa" href="https://wa.me/${encodeURIComponent(String(C.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent('Hola! Vengo de Monotributo fácil y quiero hacer una consulta.')}" target="_blank" rel="noopener">Escribime por WhatsApp</a>`);
  if(C.instagram)L.push(`<a href="https://instagram.com/${encodeURIComponent(String(C.instagram).replace(/^@/,''))}" target="_blank" rel="noopener">Seguime en Instagram</a>`);
- if(L.length){$('helpLinks').innerHTML=L.join('');$('help').hidden=false}}
+ if(L.length){$('helpLinks').innerHTML=L.join('');$('help').hidden=false;const one=C.whatsapp?`<a href="https://wa.me/${encodeURIComponent(String(C.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent('Hola! Vengo de Monotributo fácil y quiero hacer una consulta.')}" target="_blank" rel="noopener">Escribime</a>`:`<a href="https://instagram.com/${encodeURIComponent(String(C.instagram).replace(/^@/,''))}" target="_blank" rel="noopener">Contactame</a>`;document.querySelectorAll('.cta').forEach(e=>e.innerHTML=`<p>${esc(e.dataset.cta)}</p>${one}`)}}
 $('exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'monotributo-facil',v:1,fecha:new Date().toISOString(),datos:D},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`monotributo-facil-${iso(today())}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Datos exportados: guardá el archivo')};
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),d=o&&o.datos;if(!d||!Array.isArray(d.inv))throw 0;
   const old=JSON.parse(JSON.stringify(D)),ids=new Set(D.inv.map(x=>x.id));let n=0;for(const x of d.inv){if(x&&x.f&&+x.m&&!ids.has(x.id)){D.inv.push({id:String(x.id||Math.random()),f:String(x.f).slice(0,10),m:+x.m,d:String(x.d||''),t:x.t==='m'?'m':'f'});n++}}
-  if(LETTERS.includes(d.cat))D.cat=d.cat;if(d.act==='s'||d.act==='b')D.act=d.act;save();render();toast(`Importé ${n} factura${n===1?'':'s'}`,()=>{D=old;save();render()})}catch(err){toast('Ese archivo no es una copia de Monotributo fácil')}};
+  if(d.par)D.par=Object.assign(D.par,d.par);if(d.paid)Object.assign(D.paid,d.paid);if(LETTERS.includes(d.cat))D.cat=d.cat;if(d.act==='s'||d.act==='b')D.act=d.act;save();render();toast(`Importé ${n} factura${n===1?'':'s'}`,()=>{D=old;save();render()})}catch(err){toast('Ese archivo no es una copia de Monotributo fácil')}};
 $('wipe').onclick=()=>{const b=$('wipe');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{b.dataset.c='';b.textContent='Borrar todo'},3000);return}
-  const old=JSON.parse(JSON.stringify(D));D={cat:'A',act:'s',inv:[],tab:null,tabVig:null};b.dataset.c='';b.textContent='Borrar todo';save();render();toast('Borré todos tus datos',()=>{D=old;save();render()})};
+  const old=JSON.parse(JSON.stringify(D));D=D0();b.dataset.c='';b.textContent='Borrar todo';save();render();toast('Borré todos tus datos',()=>{D=old;save();render()})};
+/* ================= funciones nuevas ================= */
+/* --- cuota según lo que aporta --- */
+function cuota(k){const c=(V.comp||{})[k],a=D.ap||{};if(!c||D.tab)return T()[k][D.act==='s'?1:2];return (D.act==='s'?c[0]:c[1])+(a.sipa===false?0:c[2])+(a.os===false?0:c[3]*(1+(a.adh||0)))}
+function cuotaTxt(){const a=D.ap||{},p=['impuesto'];if(a.sipa!==false)p.push('jubilación');if(a.os!==false)p.push('obra social'+(a.adh?` (+${a.adh} familiar${a.adh>1?'es':''})`:''));return 'Incluye '+(p.length>1?p.slice(0,-1).join(', ')+' y '+p[p.length-1]:'solo el impuesto')+'.'}
+function renderCuota(){const c=(V.comp||{})[D.cat],a=D.ap;if(!c){$('cuoBox').hidden=true;return}
+  $('cImp').textContent=fmt2(D.act==='s'?c[0]:c[1]);$('cSipaV').textContent=fmt2(c[2]);$('cOsV').textContent=fmt2(c[3]*(1+(a.adh||0)));$('cAdhU').textContent=fmt2(c[3]);
+  $('cSipa').checked=a.sipa!==false;$('cOs').checked=a.os!==false;$('cSipa').closest('.crow').classList.toggle('off',a.sipa===false);$('cOs').closest('.crow').classList.toggle('off',a.os===false);
+  $('adhRow').hidden=a.os===false;$('adhN').textContent=a.adh||0;
+  $('cTot').textContent=fmt2(cuota(D.cat));$('cNote').textContent=D.tab?'Estás usando valores cargados a mano: el total es el de tu tabla.':`Valores de la categoría ${D.cat} (${D.act==='s'?'servicios':'venta de bienes'}). El monto exacto figura en tu credencial de pago de ARCA.`}
+$('cSipa').onchange=e=>{D.ap.sipa=e.target.checked;save();render()};
+$('cOs').onchange=e=>{D.ap.os=e.target.checked;save();render()};
+$('adhM').onclick=()=>{D.ap.adh=Math.max(0,(D.ap.adh||0)-1);save();render()};
+$('adhP').onclick=()=>{D.ap.adh=Math.min(10,(D.ap.adh||0)+1);save();render()};
+
+const P=V.param||{},PMAX=V.precioMax||0;
+const maxCat=(a,b)=>!a?b:!b?a:(a>b?a:b);
+function catBy(i,v){if(!v)return null;return LETTERS.find(L=>P[L]&&v<=P[L][i])||'X'}
+function parCat(){const p=D.par||{},rows=[['Alquiler del local',2,p.alq,fmt],['Superficie',0,p.chica?0:p.sup,v=>v.toLocaleString('es-AR')+' m²'],['Luz',1,p.ene,v=>v.toLocaleString('es-AR')+' kWh']].map(([l,i,v,f])=>({l,v:+v||0,f,c:catBy(i,+v||0)}));
+  const cs=rows.map(r=>r.c).filter(Boolean);return {rows,c:cs.includes('X')?'X':cs.sort().pop()||null}}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* --- secciones --- */
+function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.dataset.view===v));
+  [...document.querySelectorAll('#tabbar button')].forEach((b,i)=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on){b.setAttribute('aria-current','page');$('pill').style.transform=`translateX(${i*100}%)`}else b.removeAttribute('aria-current')});
+  window.scrollTo({top:0,behavior:RM?'auto':'smooth'});if(v==='inicio'){firstRuler=true;render()}}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+
+/* --- cuotas pagadas --- */
+function renderPaid(){const t=today(),cur=ym(t),ms=monthsBack(6);let due=0;
+  $('paid').innerHTML=ms.map(m=>{const p=!!D.paid[m],past=m<cur||(m===cur&&t.getDate()>20),c=p?'ok':past&&m>=D.since?'due':m===cur?'soon':'';if(c==='due')due++;
+    return `<button type="button" class="${c}" data-pm="${m}" aria-pressed="${p}" aria-label="Cuota de ${MES[+m.slice(5)-1]}: ${p?'pagada':'sin pagar'}"><b>${MES[+m.slice(5)-1].slice(0,3)}</b><i>${p?'✓':c==='due'?'!':c==='soon'?'20':'·'}</i>${p?'Pagada':c==='due'?'Debés':c==='soon'?'Vence':'—'}</button>`}).join('');
+  const msg=$('paidMsg');
+  if(due){msg.className='pmsg bad';msg.textContent=due===1?'Tenés 1 cuota sin marcar como pagada. Si ya la pagaste, tocala. Si no, pagala pronto: se suman intereses.':`Tenés ${due} cuotas sin marcar como pagadas. Si ya las pagaste, tocalas. Ojo: con 10 meses seguidos de deuda ARCA te da de baja.`}
+  else{msg.className='pmsg';msg.textContent=D.paid[cur]?'¡Estás al día con tus cuotas!':`La cuota de ${MES[t.getMonth()]} vence el 20${t.getDate()>20?' (ya venció)':''}.`}}
+$('paid').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;const m=b.dataset.pm;if(D.paid[m])delete D.paid[m];else D.paid[m]=true;save();renderPaid();
+  const nb=document.querySelector(`[data-pm="${m}"]`);if(nb&&!RM)nb.classList.add('pop');if(D.paid[m])toast(`Cuota de ${MES[+m.slice(5)-1]} marcada como pagada`)});
+
+/* --- simulador --- */
+function sim(){const a=money($('sAmt').value),m=$('sMonth').value||ym(today()),o=$('simOut');
+  if(!a){o.className='simOut';o.innerHTML='<p class="mut">Escribí un monto y te digo cómo quedás.</p>';return}
+  const w=monthsBack(12,new Date(+m.slice(0,4),+m.slice(5)-1,1)),prev=sumRange(w[0],w[11]),tot=prev+a,tope=T()[D.cat][0],c=catFor(tot),pct=tot/tope,mes=`${MES[+m.slice(5)-1]} de ${m.slice(0,4)}`,q=cuota;
+  let cls,h;const li=[];
+  if(!c){cls='bad';h='Te pasarías del máximo del monotributo';li.push(`Llegarías a ${fmt(tot)} en 12 meses y el tope de la K es ${fmt(T().K[0])}. Podrías quedar excluido del régimen.`)}
+  else if(tot>tope){cls='bad';h=`Pasarías a la categoría ${c}`;li.push(`En los 12 meses hasta ${mes} sumarías ${fmt(tot)}, más que el tope de tu ${D.cat} (${fmt(tope)}).`);li.push(`Tu cuota subiría de ${fmt2(q(D.cat))} a ${fmt2(q(c))} por mes.`)}
+  else if(pct>=.8){cls='amb';h='Podés, pero quedás muy cerca del tope';li.push(`Usarías el ${Math.round(pct*100)}% del tope de tu categoría ${D.cat}.`)}
+  else{cls='ok';h=`Sí, seguís en la ${D.cat}`;li.push(`Usarías el ${Math.round(pct*100)}% del tope de tu categoría.`)}
+  li.push(`Lo máximo que podés facturar en ${mes} sin pasarte: ${fmt(Math.max(0,tope-prev))}.`);
+  o.className='simOut '+cls;o.innerHTML=`<p class="big2">${esc(h)}</p><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+$('sMonth').value=ym(today());$('sAmt').addEventListener('input',sim);$('sMonth').addEventListener('change',sim);
+
+/* --- local, luz y alquiler --- */
+function renderPar(){const r=parCat(),o=$('parOut');$('pPrecio').textContent=fmt2(PMAX);document.querySelectorAll('.pmax').forEach(e=>e.textContent=fmt2(PMAX));
+  const rows=r.rows.filter(x=>x.v);if(!rows.length){o.innerHTML='';return}
+  o.innerHTML=rows.map(x=>`<div class="prow ${x.c==='X'?'x':x.c>D.cat?'up':''}"><span>${esc(x.l)}: ${esc(x.f(x.v))}</span><b>${x.c==='X'?'!':x.c}</b></div>`).join('')+
+   (r.c==='X'?'<div class="pres x">Superás el máximo que permite el monotributo en alguno de estos datos. Consultalo con tu contador/a.</div>'
+   :r.c>D.cat?`<div class="pres up">Por tu local te corresponde como mínimo la categoría ${r.c}, aunque factures menos.</div>`
+   :`<div class="pres">Con estos datos, tu local entra en tu categoría ${D.cat}.</div>`)}
+let parT=null;
+[['pAlq','alq'],['pSup','sup'],['pEne','ene']].forEach(([id,k])=>{const i=$(id);if(D.par[k])i.value=String(D.par[k]).replace('.',',');i.addEventListener('input',()=>{D.par[k]=money(i.value);save();renderPar();clearTimeout(parT);parT=setTimeout(render,600)})});
+$('pChica').checked=!!D.par.chica;$('pChica').onchange=e=>{D.par.chica=e.target.checked;save();render()};
+
+/* --- clientes --- */
+function cliData(){const m12=monthsBack(12),g=new Map();D.inv.filter(x=>x.f.slice(0,7)>=m12[0]).forEach(x=>{const n=(x.d||'').trim(),k=n.toLowerCase()||'—',o=g.get(k)||{n:n||'Sin nombre',s:0,c:0};o.s+=x.m;o.c++;g.set(k,o)});
+  const arr=[...g.values()].sort((a,b)=>b.s-a.s);return {arr,tot:arr.reduce((s,x)=>s+x.s,0)}}
+function renderCli(){const {arr,tot}=cliData(),el=$('cliList2');
+  $('cliList').innerHTML=[...new Set(D.inv.map(x=>(x.d||'').trim()).filter(Boolean))].slice(-40).map(n=>`<option value="${esc(n)}">`).join('');
+  if(!arr.length){el.innerHTML='<p class="empty">Cuando cargues facturas con el nombre del cliente, acá vas a ver tu ranking.</p>';return}
+  const top=arr.slice(0,6),f=top[0];
+  el.innerHTML=top.map((x,i)=>`<div class="cli"><span class="pos">${i+1}</span><span class="nm">${esc(x.n)}</span><span class="am num">${esc(fmt(x.s))}<small>${Math.round(x.s/tot*100)}% · ${x.c} factura${x.c>1?'s':''}</small></span><span class="bar"><i style="width:${x.s/f.s*100}%;animation-delay:${i*70}ms"></i></span></div>`).join('')
+   +(arr.length>6?`<p class="src">Y ${arr.length-6} cliente${arr.length-6>1?'s':''} más.</p>`:'')
+   +(f.s/tot>=.6&&f.n!=='Sin nombre'&&arr.length<=3?`<div class="note">El ${Math.round(f.s/tot*100)}% de lo que facturás viene de ${esc(f.n)}. Si un día deja de contratarte, tus ingresos caen mucho: sumar clientes te da más tranquilidad.</div>`:'')}
+
+/* --- calendario --- */
+$('cal').onclick=()=>{const t=today(),p=n=>String(n).padStart(2,'0'),d=(y,m,dd)=>`${y}${p(m)}${p(dd)}`,nx=nextQuota(),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',y=t.getFullYear();
+  const ev=(id,start,rr,sum,desc,trig)=>['BEGIN:VEVENT',`UID:${id}-${Date.now()}@monotributo-facil`,'DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+start,'RRULE:'+rr,'SUMMARY:'+sum,'DESCRIPTION:'+desc,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+sum,'TRIGGER:'+trig,'END:VALARM','END:VEVENT'].join('\r\n');
+  const feb=new Date(y,1,5,12)<t?y+1:y,aug=new Date(y,7,5,12)<t?y+1:y,url='https://monotributo-facil.vercel.app';
+  const s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Monotributo facil//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    ev('cuota',d(nx.getFullYear(),nx.getMonth()+1,20),'FREQ=MONTHLY;BYMONTHDAY=20','Vence la cuota del monotributo',`Si cae feriado o fin de semana\\, vence el día hábil siguiente. ${url}`,'-PT15H'),
+    ev('recat-feb',d(feb,2,5),'FREQ=YEARLY','Último día para recategorizarte (monotributo)',`Se miran tus ingresos de enero a diciembre. Revisalo en ${url}`,'-P7D'),
+    ev('recat-ago',d(aug,8,5),'FREQ=YEARLY','Último día para recategorizarte (monotributo)',`Se miran tus ingresos de julio a junio. Revisalo en ${url}`,'-P7D'),'END:VCALENDAR'].join('\r\n');
+  dl(new Blob([s],{type:'text/calendar'}),'vencimientos-monotributo.ics');toast('Abrí el archivo y tocá «Agregar» para sumarlo a tu calendario')};
+
+/* --- resumen para el contador --- */
+$('rep').onclick=()=>{const m12=monthsBack(12),tot=sumRange(m12[0],m12[11]),tope=T()[D.cat][0],t=today(),{arr,tot:ct}=cliData(),pr=parCat(),vc=$('verdict').className.replace('verdict','').trim();
+  const rows=m12.map(m=>`<tr><td style="text-transform:capitalize">${MES[+m.slice(5)-1]} ${m.slice(0,4)}</td><td>${fmt2(sumRange(m,m))}</td><td>${D.paid[m]?'Pagada':'—'}</td></tr>`).join('');
+  const kp=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+  $('report').innerHTML=`<h1>Resumen de monotributo</h1><p class="meta">Generado el ${t.toLocaleDateString('es-AR')} con Monotributo fácil · Categoría ${D.cat} · ${D.act==='s'?'Servicios':'Venta de bienes'}</p>
+   <div class="kpis">${kp('Facturado 12 meses',fmt(tot))}${kp('Tope categoría '+D.cat,fmt(tope))}${kp('Usado del tope',Math.round(tot/tope*100)+'%')}${kp('Cuota mensual',fmt2(cuota(D.cat)))}</div>
+   <h2>Situación</h2><p class="verd ${esc(vc)}">${esc($('verdict').textContent)}</p>
+   <h2>Próxima recategorización: ${esc($('rDate').textContent.replace('Hasta el ',''))}</h2><p>${esc($('rInfo').textContent)}</p>
+   <h2>Facturación de los últimos 12 meses</h2><table><tr><th>Mes</th><th>Facturado</th><th>Cuota</th></tr>${rows}<tr><td><b>Total</b></td><td><b>${fmt2(tot)}</b></td><td></td></tr></table>
+   ${arr.length?`<h2>Clientes principales</h2><table><tr><th>Cliente</th><th>Facturado</th><th>%</th></tr>${arr.slice(0,8).map(x=>`<tr><td>${esc(x.n)}</td><td>${fmt2(x.s)}</td><td>${Math.round(x.s/ct*100)}%</td></tr>`).join('')}</table>`:''}
+   ${pr.rows.some(x=>x.v)?`<h2>Local, luz y alquiler</h2><table><tr><th>Dato</th><th>Valor</th><th>Categoría</th></tr>${pr.rows.filter(x=>x.v).map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.f(x.v))}</td><td>${x.c==='X'?'Supera el máximo':x.c}</td></tr>`).join('')}</table>`:''}
+   <p class="foot">Valores de ARCA vigentes desde el ${esc(V.vigencia)}. Resumen orientativo armado con los datos que cargó el contribuyente; no reemplaza la información oficial de ARCA.</p>`;
+  const old=document.title;document.title=`Resumen monotributo ${iso(t)}`;window.addEventListener('afterprint',()=>{document.title=old},{once:true});setTimeout(()=>window.print(),60)};
+
 if(D.seenVig!==V.vigencia){if(D.seenVig&&!D.tab)setTimeout(()=>toast(`ARCA actualizó los montos: ya tenés los valores vigentes desde el ${V.vigencia}`),3000);D.seenVig=V.vigencia;save()}
 {const h=new Date().getHours();$('hi').textContent=h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches'}
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+/* ================= compra única ================= */
+{
+const CFG=window.MONO_CONFIG||{},PRECIO=CFG.precio||9900,LIC='monotributo-facil:lic',gate=$('gate'),box=$('gBox'),gm=$('gMsg');
+const sb=CFG.url&&CFG.anon&&window.supabase?window.supabase.createClient(CFG.url,CFG.anon,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
+const ARRE=()=>{const m=CFG.email;return m?`<a class="pri wide" style="display:grid;place-items:center;text-decoration:none" href="mailto:${esc(m)}?subject=${encodeURIComponent('Botón de arrepentimiento - Monotributo fácil')}&body=${encodeURIComponent('Hola, quiero arrepentirme de la compra de Monotributo fácil.\nMail con el que compré: \nFecha de compra: ')}">Pedir la devolución por mail</a>`:''};
+const MODALS={
+ terms:()=>`<h2>Términos y condiciones</h2><ol><li>Monotributo fácil es una herramienta para que controles tu facturación y tu categoría. Es orientativa y no reemplaza los trámites ni la información oficial de ARCA.</li><li>El pago es único (${fmt(PRECIO)}) y te da acceso a la app y a sus actualizaciones mientras esté disponible, con el mail con el que compraste.</li><li>Los datos que cargás quedan guardados solo en tu dispositivo. Para compartir tu acceso en otro celular, entrás con tu mail.</li><li>El cobro lo procesa Mercado Pago. Tus datos de pago no pasan por esta app.</li><li>Tenés 10 días corridos desde la compra para arrepentirte y pedir la devolución total (botón de arrepentimiento).</li></ol>${CFG.email?`<p>Consultas: ${esc(CFG.email)}</p>`:''}`,
+ arre:()=>`<h2>Botón de arrepentimiento</h2><p>Podés arrepentirte de tu compra dentro de los 10 días corridos desde que pagaste, sin dar explicaciones, y te devolvemos el total por el mismo medio de pago.</p>${ARRE()||'<p>Escribinos por los medios de contacto de la app.</p>'}`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-modal]');if(!b)return;$('modalIn').innerHTML=MODALS[b.dataset.modal]();$('modal').showModal()});
+$('modalOk').onclick=()=>$('modal').close();
+$('gPrecio').textContent=fmt(PRECIO);
+const msg=(t,ok)=>{gm.textContent=t||'';gm.className='gmsg'+(ok?' ok':'')};
+const busy=(b,on,t)=>{if(!b)return;b.disabled=on;if(t)b.textContent=t};
+let email='',intent='buy';
+function unlock(uid,first){try{localStorage.setItem(LIC,uid)}catch(e){}gate.hidden=true;document.body.classList.remove('locked');renderAcct();if(first){celebrate();toast('¡Gracias por tu compra! Ya podés usar todo.')}}
+function lock(){gate.hidden=false;document.body.classList.add('locked')}
+async function hasPaid(uid){const {data,error}=await sb.from('compras').select('id').eq('user_id',uid).eq('estado','approved').limit(1);if(error)throw error;return data.length>0}
+async function session(){if(!sb)return null;const {data}=await sb.auth.getSession();return data.session}
+function step(s,extra){msg('');
+ if(s==='buy')box.innerHTML=`<button type="button" class="pri mp" id="gBuy">Comprar con Mercado Pago</button><button type="button" class="sec" id="gHave">Ya la compré: ingresar con mi mail</button>`;
+ if(s==='mail')box.innerHTML=`<p>${intent==='buy'?'Primero decinos tu mail: ahí queda guardada tu compra para usarla en cualquier celular.':'Ingresá el mail con el que compraste.'}</p><input id="gMail" type="email" inputmode="email" autocomplete="email" placeholder="tu@mail.com" value="${esc(email)}"><button type="button" class="pri" id="gSend">Enviarme el código</button><button type="button" class="sec" id="gBack">Volver</button>`;
+ if(s==='code')box.innerHTML=`<p>Te mandamos un código a <b>${esc(email)}</b>. Revisá también spam o promociones.</p><input id="gCode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><button type="button" class="pri" id="gOk">Confirmar</button><button type="button" class="sec" id="gResend">Reenviarme el código</button>`;
+ if(s==='wait')box.innerHTML=`<div class="spin"></div><p>${esc(extra||'Un momento…')}</p>`;
+ const f=box.querySelector('input');if(f)setTimeout(()=>f.focus(),50)}
+async function checkout(s){step('wait','Te llevamos a Mercado Pago…');
+ try{const r=await fetch('/api/crear-pago',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}});const d=await r.json();if(!r.ok||!d.url)throw new Error(d.error||'No se pudo iniciar el pago');location.href=d.url}
+ catch(e){step('buy');msg(e.message||'No se pudo iniciar el pago. Probá de nuevo.')}}
+async function afterLogin(s){step('wait','Revisando tu compra…');
+ try{if(await hasPaid(s.user.id))return unlock(s.user.id,false)}catch(e){}
+ if(intent==='buy')return checkout(s);
+ step('buy');msg(`No encontramos una compra con ${s.user.email}. Si pagaste hace un ratito, esperá un minuto y volvé a ingresar.`)}
+box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(!sb){msg('La compra todavía no está habilitada. Volvé a intentar más tarde.');return}
+ if(b.id==='gBuy'||b.id==='gHave'){intent=b.id==='gBuy'?'buy':'login';const s=await session();if(s)return intent==='buy'?afterLogin(s):afterLogin(s);step('mail')}
+ if(b.id==='gBack')step('buy');
+ if(b.id==='gSend'||b.id==='gResend'){if(b.id==='gSend')email=$('gMail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg('Revisá el mail');return}
+  busy(b,true,'Enviando…');const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  if(error){busy(b,false,b.id==='gSend'?'Enviarme el código':'Reenviarme el código');msg(/rate|seconds/i.test(error.message)?'Esperá un minuto antes de pedir otro código.':'No pudimos mandar el código. Probá de nuevo.');return}
+  if(b.id==='gSend')step('code');else{busy(b,false,'Reenviarme el código');msg('Te mandamos otro código.',true)}}
+ if(b.id==='gOk'){const t=$('gCode').value.replace(/\D/g,'');if(t.length<6){msg('Escribí el código completo');return}busy(b,true,'Confirmando…');
+  const {data,error}=await sb.auth.verifyOtp({email,token:t,type:'email'});if(error||!data.session){busy(b,false,'Confirmar');msg('El código no es correcto o venció. Pedí uno nuevo.');return}
+  afterLogin(data.session)}});
+box.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=box.querySelector('.pri');if(b){e.preventDefault();b.click()}});
+async function fromMP(){const q=new URLSearchParams(location.search),pago=q.get('pago');if(!pago)return false;
+ history.replaceState(null,'',location.pathname);const s=await session();
+ if(pago==='error'){step('buy');msg('El pago no se completó. Podés intentarlo de nuevo.');return true}
+ if(pago==='pendiente'){step('buy');msg('Tu pago quedó pendiente. Cuando Mercado Pago lo acredite, entrá con «Ya la compré».',true);return true}
+ if(!s){step('buy');msg('¡Pago recibido! Ingresá con tu mail para empezar.',true);return true}
+ step('wait','Confirmando tu pago…');const id=q.get('payment_id')||q.get('collection_id');
+ for(let i=0;i<8;i++){try{if(id&&i===0){const r=await fetch('/api/confirmar?payment_id='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+s.access_token}});const d=await r.json();if(d.ok)return unlock(s.user.id,true),true}
+  if(await hasPaid(s.user.id))return unlock(s.user.id,true),true}catch(e){}await new Promise(r=>setTimeout(r,2500))}
+ step('buy');msg('Tu pago se está acreditando. En unos minutos tocá «Ya la compré» para entrar.',true);return true}
+function renderAcct(){const el=$('acct');if(!el)return;session().then(s=>{el.innerHTML=s?`<span>Tu compra está a nombre de <b>${esc(s.user.email)}</b></span><button type="button" id="logout">Cerrar sesión</button>`:'';const lo=$('logout');if(lo)lo.onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(LIC)}catch(e){}location.reload()}})}
+(async()=>{
+ if(!sb){gate.hidden=true;document.body.classList.remove('locked');return} // cobro sin configurar: la app queda libre
+ const cached=(()=>{try{return localStorage.getItem(LIC)}catch(e){return null}})();
+ if(cached){unlock(cached,false);
+  if(sb&&navigator.onLine){const s=await session();if(s&&s.user.id===cached){try{if(!(await hasPaid(cached))){localStorage.removeItem(LIC);lock();step('buy');msg('Tu compra ya no figura como activa. Si es un error, escribinos.')}}catch(e){}}}
+  return}
+ lock();step('buy');
+ if(sb&&await fromMP())return;
+ const s=await session();if(s){try{if(await hasPaid(s.user.id))return unlock(s.user.id,false)}catch(e){}}
+})();
+}
+
 }
 </script>
 </body>
