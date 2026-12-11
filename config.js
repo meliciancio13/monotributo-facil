@@ -5,5 +5,5 @@ window.MONO_CONFIG = {
   url: "https://tolanupszkdbtqwrhqnz.supabase.co",
   anon: "sb_publishable_DhgjMS3JAMa5vsubVCUpxg_BPm7AdSf",
   precio: 9900,
-  email: ""
+  email: "meliciancio13@gmail.com"
 };
